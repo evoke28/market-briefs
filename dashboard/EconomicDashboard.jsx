@@ -12,7 +12,7 @@ const C = {
   gold:"#fbbf24", silver:"#94a3b8", panic:"#ff0080",
 };
 
-// HISTORY (Jan 2020 → Thu Dec 31 2026 · "Thu Dec 31 ◀" = pre-market snapshot: index values are Wednesday Dec 30 closes moved by the futures change at about 7:41 AM ET [est]; VIX is a reading from the same time; yields are 5:37-5:41 AM ET readings; WTI is a 5:15 AM ET reading from Reuters; gold is spot at 6:00 AM ET)
+// HISTORY (Jan 2020 → Fri Jan 1 2027 · "Fri Jan 1 ◀" = holiday row: it holds the official closes of Thu Dec 31 2026. Yields are Treasury par yields, WTI is the settlement, gold is spot at 4:57 PM ET)
 const HISTORY = [
   { m:"Jan 2020",  sp:3258,  nq:9251,  dj:28860, yr10:1.88, yr2:1.58, fedF:1.625, cpi:2.5, unemp:3.5, vix:18.84, oil:58.0,  gold:1580 },
   { m:"Apr 2020",  sp:2912,  nq:8948,  dj:23723, yr10:0.64, yr2:0.22, fedF:0.125, cpi:0.3, unemp:14.7,vix:34.15, oil:18.84, gold:1680 },
@@ -108,6 +108,7 @@ const HISTORY = [
   { m:"Tue Dec 29 ◀", sp:7412, nq:25022, dj:50439, yr10:5.10, yr2:4.89, fedF:4.25, cpi:3.7, unemp:4.0, vix:15.89, oil:79.98, gold:3595 },
   { m:"Wed Dec 30 ◀", sp:7404, nq:25061, dj:50496, yr10:5.08, yr2:4.87, fedF:4.25, cpi:3.7, unemp:4.0, vix:15.59, oil:77.13, gold:3545 },
   { m:"Thu Dec 31 ◀", sp:7295, nq:24581, dj:49713, yr10:5.15, yr2:4.91, fedF:4.25, cpi:3.7, unemp:4.0, vix:17.97, oil:80.95, gold:3550 },
+  { m:"Fri Jan 1 ◀", sp:7266, nq:24493, dj:49521, yr10:5.21, yr2:4.98, fedF:4.25, cpi:3.7, unemp:4.0, vix:17.69, oil:80.87, gold:3579 },
 ];
 
 const normData = HISTORY.map(r => ({
@@ -124,18 +125,18 @@ const yield10v2 = HISTORY.map(r => ({
   "2Y":  r.yr2,
 }));
 
-// Treasury par yield curve for Wed Dec 30, 2026 (all maturities via centralbank.watch).
+// Treasury par yield curve for Thu Dec 31, 2026 (US Treasury data via Rate Workbench and CEO.com.pl).
 const YIELD_CURVE = [
   { tenor:"3M", rate:4.46 },
-  { tenor:"6M", rate:4.62 },
-  { tenor:"1Y", rate:4.74 },
-  { tenor:"2Y", rate:4.83 },
-  { tenor:"3Y", rate:4.84 },
-  { tenor:"5Y", rate:4.87 },
-  { tenor:"7Y", rate:4.95 },
-  { tenor:"10Y",rate:5.06 },
-  { tenor:"20Y",rate:5.50 },
-  { tenor:"30Y",rate:5.47 },
+  { tenor:"6M", rate:4.66 },
+  { tenor:"1Y", rate:4.82 },
+  { tenor:"2Y", rate:4.98 },
+  { tenor:"3Y", rate:5.00 },
+  { tenor:"5Y", rate:5.04 },
+  { tenor:"7Y", rate:5.12 },
+  { tenor:"10Y",rate:5.21 },
+  { tenor:"20Y",rate:5.62 },
+  { tenor:"30Y",rate:5.59 },
 ];
 
 // Dynamic yield curve Y-axis domain — auto-fits to actual data with 0.1% padding
@@ -146,17 +147,17 @@ const ycDomain = [
   Math.ceil((ycMax  + 0.1) * 10) / 10,
 ];
 
-// EOY SCENARIO RULE: Base = latest close rounded to 25; Bull/Bear = close × (1 ± VIX/100 × √(days/252)), rounded to 25.
-// Inputs: close 7,331.44 (Wed Dec 30), VIX 16.82 (Wed Dec 30 close), 1 NYSE session left (Dec 31) → move 1.06%. No Base tilt.
+// EOY SCENARIO RULE: no NYSE sessions remain in 2026, so no new targets are computed. The levels below are the last published set
+// (Dec 31 edition). Inputs then: close 7,331.44 (Wed Dec 30), VIX 16.82, 1 session left → move 1.06%. Actual 2026 close: 7,265.61 (+6.1%).
 const SCENARIOS = [
-  { label:"Bull",  color:"#22c55e", y2026:7400, desc:"The White House plays down the report of new Iran strikes, oil gives back its morning jump and the 10-year drops back toward 5.06%. Stocks reverse the futures losses and recover most of this week's decline in thin trading, and the S&P ends the year near 7,400, still about 5% below its Oct 6 record of 7,818.93." },
-  { label:"Base",  color:"#f59e0b", y2026:7325, desc:"The last session ends close to Wednesday's 7,331.44. That means early losses fade: jobless claims stay low, oil holds near $80 without a new strike, and copper miners and security software offset weakness elsewhere." },
-  { label:"Bear",  color:"#ef4444", y2026:7250, desc:"Trump orders new strikes on Iran or the Houthis hit Saudi oil sites again. Oil climbs further, the 10-year moves above 5.15%, chip stocks slide before the export law starts on Friday, and a fourth straight loss leaves the S&P near 7,250, still up for 2026." },
+  { label:"Bull",  color:"#22c55e", y2026:7400, desc:"Not reached. This needed the Iran report to fade and oil to give back its jump. Instead oil settled about 6% to 7% higher, the 10-year yield ended at 5.21%, and the S&P finished about 134 points below this level." },
+  { label:"Base",  color:"#f59e0b", y2026:7325, desc:"Not reached. This needed Thursday's early losses to fade. The index traded as high as 7,323 during the day, but sellers returned and it closed about 59 points below this level." },
+  { label:"Bear",  color:"#ef4444", y2026:7250, desc:"Closest to the result. Oil climbed, the 10-year rose above 5.15% and chip stocks fell, as this case described, although no new US strike on Iran came. The S&P dipped below 7,250 during the day and closed about 16 points above it." },
 ];
 
 // S&P 500 reference levels for scenario returns
 const SP_YEAR_START = 6845.50;   // Dec 31, 2025 close = where 2026 began
-const SP_CURRENT    = 7331.44;   // Wed Dec 30, 2026 close (latest close)
+const SP_CURRENT    = 7265.61;   // Thu Dec 31, 2026 close (latest close and final 2026 close)
 function retStr(target, base) {
   const r = (target / base - 1) * 100;
   return (r >= 0 ? "+" : "") + r.toFixed(1) + "%";
@@ -171,186 +172,193 @@ function pct(a, b) { return (((a - b) / b) * 100).toFixed(2); }
 
 const CARDS = [
   {
-    label:"S&P 500 — Futures Down 0.5%", val:"7,331.44", change:"Wed -0.84% · futures -0.5%",
+    label:"S&P 500 — Ends 2026 Up 6.1%", val:"7,265.61", change:"Thu -0.90% · 2026 +6.1%",
     dir:-1,
-    detail:"The S&P 500 closed Wednesday, Dec 30, at 7,331.44, down 61.96 points (0.84%), its third straight loss (AP). S&P 500 futures were down 0.5% before the open (Yahoo Finance, about 7:41 AM ET). The index is up 7.1% for the year with one session left, and about 6% below its Oct 6 record of 7,818.93. It is down 0.18% in December (Stock Titan) and on pace for a fourth straight monthly loss (AP). Shown in red.",
-    hist:{ "1D":"-0.84% Wed", "Futures":"-0.5%", "December":"-0.18%", "YTD":"+"+((SP_CURRENT/SP_YEAR_START-1)*100).toFixed(2)+"%" },
-    ts:"Close Wed Dec 30 · futures about 7:41 AM ET Thu Dec 31",
+    detail:"The S&P 500 closed Thursday, Dec 31, at 7,265.61, down 65.83 points (0.90%), its fourth straight loss (AP). It lost 2.2% for the week and 1.08% in December, its fourth straight monthly loss and the longest such run since 2011 (Stock Titan). It still gained 6.1% in 2026, its fourth straight annual gain and the smallest of the four. It ended about 7% below its Oct 6 record of 7,818.93. Shown in red for the day.",
+    hist:{ "1D":"-0.90% Thu", "Week":"-2.2%", "December":"-1.08%", "2026":"+"+((SP_CURRENT/SP_YEAR_START-1)*100).toFixed(2)+"%" },
+    ts:"Close Thu Dec 31 · markets closed Fri Jan 1",
   },
   {
-    label:"Nasdaq — Futures Down 0.6%", val:"24,729.82", change:"Wed -0.83% · NQ futures -0.6%",
+    label:"Nasdaq — Ends 2026 Up 5.4%", val:"24,493.17", change:"Thu -0.96% · 2026 +5.4%",
     dir:-1,
-    detail:"The Nasdaq Composite closed Wednesday at 24,729.82, down 206.51 points (0.83%) (AP). Nasdaq-100 futures were down 0.6% before the open (Yahoo Finance, about 7:41 AM ET). Shown in red.",
-    hist:{ "1D":"-0.83% Wed", "NDX futures":"-0.6%", "1M":"Comp +"+pct(24729.82,24130)+"%", "YTD":"Comp +"+pct(24729.82,23241.99)+"%" },
-    ts:"Close Wed Dec 30 · futures about 7:41 AM ET Thu Dec 31",
+    detail:"The Nasdaq Composite closed Thursday at 24,493.17, down 236.65 points (0.96%) (AP). It lost 2.8% for the week but was nearly flat in December, up 0.06% (Stock Titan). Shown in red for the day.",
+    hist:{ "1D":"-0.96% Thu", "Week":"-2.8%", "December":"+0.06%", "2026":"+"+pct(24493.17,23241.99)+"%" },
+    ts:"Close Thu Dec 31 · markets closed Fri Jan 1",
   },
   {
-    label:"Dow Jones — Below 50,000", val:"49,962.51", change:"Wed -0.98% · futures -0.5%",
+    label:"Dow Jones — Ends 2026 Up 3.0%", val:"49,520.78", change:"Thu -0.88% · 2026 +3.0%",
     dir:-1,
-    detail:"The Dow closed Wednesday at 49,962.51, down 493.43 points (0.98%) (AP). Dow futures were down 0.5% before the open (Yahoo Finance, about 7:41 AM ET). Shown in red.",
-    hist:{ "1D":"-0.98% Wed", "Futures":"-0.5%", "1M":pct(49962.51,50775)+"%", "YTD":"+"+pct(49962.51,48063.29)+"%" },
-    ts:"Close Wed Dec 30 · futures about 7:41 AM ET Thu Dec 31",
+    detail:"The Dow closed Thursday at 49,520.78, down 441.73 points (0.88%) (AP). It lost 2.0% for the week and 2.56% in December (Stock Titan). Shown in red for the day.",
+    hist:{ "1D":"-0.88% Thu", "Week":"-2.0%", "December":"-2.56%", "2026":"+"+pct(49520.78,48063.29)+"%" },
+    ts:"Close Thu Dec 31 · markets closed Fri Jan 1",
   },
   {
-    label:"VIX — Up to About 18", val:"17.97", change:"pre-mkt +6.84% · Wed close 16.82",
+    label:"VIX — Closes at 17.69", val:"17.69", change:"Thu +5.17% · from 16.82",
     dir:-1,
-    detail:"The VIX was at 17.97 before the open, up 1.15 points (6.84%) from Wednesday's 16.82 close (Yahoo Finance). It rose 8.17% on Wednesday, from 15.55 (ad-hoc-news). It is in the Normal zone (15-20). The year-end scenarios use the official 16.82 close. Shown in red.",
-    hist:{ "Pre-mkt":"+6.84%", "Wed":"+8.17%", "1M":pct(17.97,23.81)+"%", "Zone":"Normal (15-20)" },
-    ts:"About 7:41 AM ET Thu Dec 31",
+    detail:"The VIX closed Thursday at 17.69, up 0.87 points (5.17%) from 16.82 (ad-hoc-news). It was at 19.08 in the early afternoon (TheStreet Pro). It is in the Normal zone (15-20). Shown in red.",
+    hist:{ "Thu":"+5.17%", "Wed":"+8.17%", "1:21 PM Thu":"19.08", "Zone":"Normal (15-20)" },
+    ts:"Close Thu Dec 31",
   },
   {
-    label:"Breadth — 86% of Stocks Fell", val:"0 of 11 sectors up", change:"Wed · 86% of S&P stocks lower",
+    label:"Breadth — 439 Stocks Fell", val:"58 up, 439 down", change:"Thu · only energy rose",
     dir:-1,
-    detail:"About 86% of S&P 500 stocks closed lower on Wednesday (AP). All 11 sector funds fell, from health care (-0.56%) to materials (-1.70%) (Stock Titan). The Russell 2000 lost 1.5% to 2,645.17. Shown in red.",
-    hist:{ "S&P stocks down":"~86%", "Weakest":"Materials -1.70%", "Mildest":"Health care -0.56%", "Russell 2000":"-1.5%" },
-    ts:"AP, Stock Titan · close Wed Dec 30",
+    detail:"In the S&P 500, 439 stocks fell and 58 rose on Thursday (TheStreet Pro). Ten of 11 sector funds fell: industrials lost most (-1.49%), then technology (-1.37%) and real estate (-1.33%). Energy gained 0.11% (Stock Titan). The Russell 2000 lost 0.9% to 2,621.44 and ended 2026 up 5.6% (AP). Shown in red.",
+    hist:{ "Weakest":"Industrials -1.49%", "Only gain":"Energy +0.11%", "Russell 2000":"-0.9%", "Russell 2026":"+5.6%" },
+    ts:"TheStreet Pro, Stock Titan, AP · close Thu Dec 31",
   },
   {
-    label:"Last Day of the Year — Weak Record", val:"5 for 5 down", change:"final session fell in 2021-2025",
+    label:"Last Day of the Year — Sixth Loss in a Row", val:"6 for 6 down", change:"2021 through 2026",
     dir:-1,
-    detail:"The S&P 500 has fallen on the last trading day of the year five years in a row: 2021 (-0.26%), 2022 (-0.25%), 2023 (-0.28%), 2024 (-0.43%) and 2025 (-0.74%), according to Ryan Detrick of Carson Group (via Benzinga). A small sample, not a forecast. The Santa Claus rally window runs through Jan 5. Shown in red.",
-    hist:{ "2025":"-0.74%", "2024":"-0.43%", "2023":"-0.28%", "2022":"-0.25%" },
-    ts:"Carson Group via Benzinga · Thu Dec 31",
+    detail:"The S&P 500 has now fallen on the last trading day of the year six years in a row. Thursday's 0.90% drop was the largest final-day loss since 2015 (TheStreet Pro). The Santa Claus rally window runs through Tuesday, Jan 5. Shown in red.",
+    hist:{ "2026":"-0.90%", "2025":"-0.74%", "2024":"-0.43%", "2023":"-0.28%" },
+    ts:"TheStreet Pro; earlier years Carson Group via Benzinga · Dec 31",
   },
   {
-    label:"10Y Yield — Jumps to 5.15%", val:"5.15%", change:"about +9 bp · 30Y ~5.55%",
+    label:"10Y Yield — Ends the Year at 5.21%", val:"5.21%", change:"Thu +15 bp · 30Y 5.59%",
     dir:-1,
-    detail:"The 10-year Treasury yield rose to about 5.15% early today from 5.06% as oil jumped on the Iran report (StockAnalysis, 5:41 AM ET; FXStreet had 5.146%). The 30-year rose to about 5.55% from 5.47%. The 10-year is on track for its first year-end above 5.1% since 2000 (StockAnalysis). The bond market closes early today, at 2:00 PM ET. Shown in red: higher yields weigh on stock valuations.",
-    hist:{ "vs Wed":"~+9 bp", "Wed par yield":"5.06%", "1M":"+"+(cur.yr10-4.94).toFixed(2)+" pp", "30Y":"~5.55%" },
-    ts:"StockAnalysis · 5:41 AM ET Thu Dec 31",
+    detail:"The 10-year Treasury par yield rose to 5.21% on Thursday from 5.06% as oil jumped. That is its top year-end level since 1999 (Stock Titan; TheStreet Pro). It started the year at 4.18%. The 30-year rose to 5.59% from 5.47% (US Treasury data via CEO.com.pl). Shown in red: higher yields weigh on stock valuations.",
+    hist:{ "vs Wed":"+15 bp", "2026":"+103 bp", "End of 2025":"4.18%", "30Y":"5.59%" },
+    ts:"Treasury par yields, Thu Dec 31",
   },
   {
-    label:"2Y Yield — Up to 4.91%", val:"4.91%", change:"about +7 bp · 2s10s ~24 bp",
+    label:"2Y Yield — Jumps to 4.98%", val:"4.98%", change:"Thu +15 bp · 2s10s 23 bp",
     dir:-1,
-    detail:"The 2-year yield rose to about 4.91% early today from 4.84% (StockAnalysis, 5:37 AM ET). The gap between the 10-year and the 2-year is about 24 bp. The 2-year follows Fed expectations closely. Shown in red.",
-    hist:{ "vs Wed":"~+7 bp", "2s10s":"~24 bp", "1M":"+"+(cur.yr2-4.69).toFixed(2)+" pp", "Wed par yield":"4.83%" },
-    ts:"StockAnalysis · 5:37 AM ET Thu Dec 31",
+    detail:"The 2-year par yield rose to 4.98% from 4.83%. Thursday's close was the top level since Apr 30, 2024 (TheStreet Pro). The gap between the 10-year and the 2-year is 23 bp. The 2-year follows Fed expectations closely. Shown in red.",
+    hist:{ "vs Wed":"+15 bp", "2s10s":"23 bp", "2026":"+151 bp", "End of 2025":"3.47%" },
+    ts:"Treasury par yields, Thu Dec 31",
   },
   {
-    label:"Fed Funds Rate — 4.00-4.25%", val:"4.00-4.25%", change:"Jan hike ~85%",
+    label:"Fed Funds Rate — 4.00-4.25%", val:"4.00-4.25%", change:"Jan hike ~87%",
     dir:-1,
-    detail:"Traders put the chance of another 25 bp hike at the Jan 26-27 FOMC meeting at about 85% (CME FedWatch via Benzinga and FXStreet), up from 63% a month ago (AP). The Fed raised rates to 4.00-4.25% on Dec 9, its second hike of 2026. Shown in red.",
-    hist:{ "Jan hike":"~85%", "Month ago":"63%", "2026 hikes":"2 (Sep, Dec)", "Next FOMC":"Jan 26-27" },
-    ts:"CME FedWatch via Benzinga, FXStreet, AP · Dec 30-31",
+    detail:"Traders put the chance of another 25 bp hike at the Jan 26-27 FOMC meeting at about 87% (CME FedWatch via The Wall Street Republic; FXStreet had nearly 88%), up from 85% a day earlier. Traders expect three quarter-point hikes in the first half of 2027 (Reuters via Business Recorder). The Fed last raised rates on Dec 9. Shown in red.",
+    hist:{ "Jan hike":"~87%", "Day before":"~85%", "2026 hikes":"2 (Sep, Dec)", "Next FOMC":"Jan 26-27" },
+    ts:"CME FedWatch via The Wall Street Republic, FXStreet · Thu Dec 31",
   },
   {
     label:"FOMC Minutes — More Hikes Likely", val:"Hawkish", change:"almost all see further hikes",
     dir:-1,
-    detail:"Minutes of the Dec 8-9 meeting, out Wednesday at 2:00 PM ET, said almost all participants judged that further rate increases would likely be appropriate if the economy develops as they expect. A couple saw merit in a half-point move in December (Quartz). Many worried that high inflation may be becoming entrenched (Stock Titan). Shown in red.",
+    detail:"Minutes of the Dec 8-9 meeting, out Wednesday, Dec 30, said almost all participants judged that further rate increases would likely be appropriate if the economy develops as they expect. A couple saw merit in a half-point move in December (Quartz). Shown in red.",
     hist:{ "Meeting":"Dec 8-9", "More hikes":"Almost all", "Half-point":"A couple saw merit", "Published":"Wed Dec 30" },
     ts:"Quartz, Stock Titan · Wed Dec 30",
   },
   {
-    label:"Fed Speakers — None Scheduled", val:"None", change:"next: Barkin, Wed Jan 6",
+    label:"Fed Speakers — None Today", val:"None", change:"next: Barr, Mon Jan 4",
     dir:0,
-    detail:"The Finviz economic calendar and the Federal Reserve Board's own December calendar list no speeches for today. The next confirmed event is Richmond Fed President Tom Barkin, who speaks at the Raleigh Chamber on Wednesday, Jan 6, at 8:30 AM ET (Richmond Fed). Shown as neutral.",
-    hist:{ "Finviz":"None listed", "Fed Board":"None listed", "Next":"Barkin, Jan 6", "Next FOMC":"Jan 26-27" },
-    ts:"Finviz, Federal Reserve Board, Richmond Fed · Dec 30-31",
+    detail:"No Fed speeches are scheduled today or this weekend. Next week: Governor Barr (Mon 8:00 AM ET) and Governor Cook (Mon 2:30 PM) on artificial intelligence; Richmond Fed President Barkin (Wed 8:30 AM), Vice Chair Jefferson (Wed 9:25 AM), San Francisco Fed President Daly on monetary policy (Wed 1:00 PM) and Vice Chair for Supervision Bowman (Wed 5:00 PM); and Jefferson again on bank lending and monetary policy (Thu 12:00 PM). Shown as neutral.",
+    hist:{ "Mon Jan 4":"Barr, Cook", "Wed Jan 6":"Barkin, Jefferson, Daly, Bowman", "Thu Jan 7":"Jefferson", "Next FOMC":"Jan 26-27" },
+    ts:"Federal Reserve Board calendar via Waypoint Quant and Economy Facts; Richmond Fed; San Francisco Fed; AEA program · Dec 31-Jan 1",
   },
   {
-    label:"Iran — Trump Weighs New Strikes", val:"No decision", change:"NYT, Axios reports",
+    label:"Iran — Trump: Nothing Imminent", val:"No strike yet", change:"decision still open",
     dir:-1,
-    detail:"President Trump is considering new strikes on Iran and met his national security team at Mar-a-Lago on Wednesday, The New York Times and Axios reported; no final decision has been made (via Gulf News, Euronews and Oilprice.com). Iran says it is ready for a return to war (Al-Monitor). New strikes would break a tenuous ceasefire (Yahoo Finance). Shown in red.",
-    hist:{ "Meeting":"Wed, Mar-a-Lago", "Decision":"None yet", "Ceasefire":"Tenuous", "Oil":"~+6%" },
-    ts:"NYT and Axios via Gulf News, Euronews, Oilprice.com · Thu Dec 31",
+    detail:"President Trump said on Thursday evening that nothing was imminent on Iran but that Iran is misbehaving (ABC News; Reuters via The Korea Times). Iran's foreign minister said its forces are ready to respond. People in southern Iran and near Isfahan reported explosions early on Friday; both Iran and the US denied any military activity (Euronews). Iran plans talks with regional foreign ministers, reported for Sunday (Axios via Reuters). Shown in red.",
+    hist:{ "Trump":"Nothing imminent", "Explosions Fri":"Both sides deny", "Regional talks":"Sun Jan 3 (reported)", "US strike":"None confirmed" },
+    ts:"ABC News, Reuters via The Korea Times, Euronews · Dec 31-Jan 1",
   },
   {
-    label:"Saudi Arabia — Missile Shot Down", val:"Riyadh", change:"Houthi missile intercepted",
+    label:"Gulf Shipping — Mine Claims", val:"Hormuz", change:"Iran's claims not verified",
     dir:-1,
-    detail:"The Saudi-led coalition said it intercepted a Houthi ballistic missile fired toward the Riyadh region early today, after an explosion was heard in the city (Gulf News). The Houthis also said they attacked four sites in Saudi Arabia on Wednesday, and a tanker was hit at an Aramco refinery on the Red Sea coast (Euronews). Shown in red.",
-    hist:{ "Riyadh":"Missile intercepted", "Claimed":"4 sites Wed", "Tanker":"Hit at Aramco refinery", "Alert":"Lifted" },
-    ts:"Gulf News, Euronews · Thu Dec 31",
+    detail:"Iran's military says tankers keep hitting sea mines in the Strait of Hormuz; Reuters could not verify the claims (Gulf News; The Korea Times). An explosion was reported near a tanker north of Sohar, Oman, on Thursday, with no casualties (UKMTO via Gulf News). The Saudi-led coalition shot down a Houthi missile aimed at a Riyadh tower on Thursday and says it removed 26 drifting mines from the southern Red Sea (The National). Shown in red.",
+    hist:{ "Hormuz":"Mine claims, unverified", "Oman":"Blast near tanker", "Riyadh":"Missile shot down", "Red Sea":"26 mines removed" },
+    ts:"Gulf News, The National, The Korea Times · Fri Jan 1",
   },
   {
-    label:"Crude Oil (WTI) — $80.95", val:"$80.95", change:"+6.0% · Brent $89.42",
+    label:"Crude Oil (WTI) — $80.87", val:"$80.87", change:"Thu +5.9% · Brent $90.33",
     dir:-1,
-    detail:"WTI was up $4.59 (6.0%) at $80.95 and March Brent up $5.10 (6.05%) at $89.42 at 5:15 AM ET, after the report on possible Iran strikes and the Houthi attacks on Saudi Arabia (Reuters via Business Recorder). On Wednesday WTI settled at $76.36, down 3.3%. February Brent expired at $87.03, down 2.6%, while March Brent, now the front contract, settled at $84.32 (House of Saud). Brent is up about 45% and WTI close to 40% this year, their biggest gains since 2021 (Reuters). Shown in red: higher oil adds to inflation pressure.",
-    hist:{ "vs Wed":"+6.0%", "Wed settle":"$76.36", "1M":pct(80.95,83.08)+"%", "YTD":"close to +40%" },
-    ts:"Reuters via Business Recorder · 5:15 AM ET Thu Dec 31",
+    detail:"WTI settled up $4.51 (5.9%) at $80.87 on Thursday and March Brent up $6.01 (7.1%) at $90.33, after reports that President Trump is weighing new strikes on Iran. Thin holiday trading likely made the move larger. WTI gained about 41% in 2026 and Brent about 48%, both their biggest annual gains since 2021 (Reuters via Business Recorder). Shown in red: higher oil adds to inflation pressure.",
+    hist:{ "WTI Thu":"+5.9%", "Brent Thu":"+7.1%", "WTI 2026":"~+41%", "Brent 2026":"~+48%" },
+    ts:"Settlement Thu Dec 31 · Reuters via Business Recorder",
   },
   {
     label:"US Crude Stocks — Up 5.0M Barrels", val:"+4.96M", change:"Finviz forecast -0.5M",
     dir:1,
-    detail:"US commercial crude stocks rose 4.96 million barrels in the week ended Dec 25 to 428.3 million, against a small fall expected (EIA via Finviz and Stock Titan). The Strategic Petroleum Reserve fell 3.7 million barrels (Stock Titan). Shown in green: larger supply tends to hold oil prices down.",
-    hist:{ "Actual":"+4.96M", "Expected":"-0.5M", "Total":"428.3M", "SPR":"-3.7M" },
+    detail:"US commercial crude stocks rose 4.96 million barrels in the week ended Dec 25 to 428.3 million, against a small fall expected (EIA via Finviz and Stock Titan). Shown in green: larger supply tends to hold oil prices down. The next report is due Wednesday, Jan 6.",
+    hist:{ "Actual":"+4.96M", "Expected":"-0.5M", "Total":"428.3M", "Next":"Wed Jan 6" },
     ts:"EIA via Finviz, Stock Titan · Wed Dec 30, 10:30 AM ET",
   },
   {
-    label:"Copper Tariff — 15% From Jan 1", val:"15%", change:"rises to 30% in 2028",
+    label:"Copper Tariff — 15% Starts Today", val:"15%", change:"US copper +10% Thu",
     dir:0,
-    detail:"President Trump signed a proclamation on Wednesday that puts a 15% tariff on refined copper imports from Jan 1, 2027, rising to 30% from Jan 1, 2028 (White House). London copper rose as much as 9.02% and Shanghai copper hit its 9% daily limit (Yahoo Finance). Good for US miners, but a higher cost for manufacturers. Shown as neutral.",
-    hist:{ "From Jan 1, 2027":"15%", "From Jan 1, 2028":"30%", "LME copper":"up to +9.02%", "Signed":"Wed Dec 30" },
-    ts:"White House, Yahoo Finance · Dec 30-31",
+    detail:"A 15% US tariff on refined copper imports starts today, Jan 1, and rises to 30% on Jan 1, 2028. Ores, concentrates and scrap are excluded (Stock Titan). US copper futures rose 10.06% on Thursday to $6.03 a pound (Stock Titan) after gaining as much as 19% (Al Jazeera). Good for US miners, but a higher cost for manufacturers. Shown as neutral.",
+    hist:{ "From today":"15%", "From Jan 1, 2028":"30%", "US copper Thu":"+10.06%", "Price":"$6.03/lb" },
+    ts:"Stock Titan, Al Jazeera · Dec 31-Jan 1",
   },
   {
-    label:"Copper Miners — Freeport +13%", val:"FCX ~+13%", change:"pre-mkt · SCCO +6.7%",
+    label:"Copper Miners — Freeport +12.5%", val:"FCX +12.5%", change:"Thu · HBM +13.1% · SCCO +4.5%",
     dir:1,
-    detail:"Copper miners rose in premarket trading after the tariff news: Freeport-McMoRan by nearly 13%, Hudbay 12%, Ero Copper 9.8%, Southern Copper 6.7%, Teck about 6% and BHP 4.8% (Investing.com via Yahoo Finance). Shown in green.",
-    hist:{ "FCX":"~+13%", "HBM":"+12%", "SCCO":"+6.7%", "BHP":"+4.8%" },
-    ts:"Investing.com via Yahoo Finance · pre-market Thu Dec 31",
+    detail:"Copper miners were Thursday's winners after the tariff news: Hudbay rose 13.1%, Freeport-McMoRan 12.5% and Southern Copper 4.5% (Kiplinger). It was Freeport's best day since Apr 9, 2025 (TheStreet Pro). Shown in green.",
+    hist:{ "FCX":"+12.5%", "HBM":"+13.1%", "SCCO":"+4.5%", "ERO":"+5.0%" },
+    ts:"Kiplinger, Stock Titan, TheStreet Pro · close Thu Dec 31",
   },
   {
-    label:"Chip Stocks — Nvidia Fell 2.5%", val:"NVDA -2.5%", change:"Wed · MU -2.0% · AVGO -1.1%",
+    label:"Chip Stocks — Micron -2.6%", val:"MU -2.6%", change:"Thu · AVGO -1.7% · NVDA -1.3%",
     dir:-1,
-    detail:"Nvidia lost 2.5% on Wednesday, Micron 2.0% and Broadcom 1.1%, ahead of Friday's start of a US law that further limits China's access to advanced chips and chipmaking equipment (AP). The SMH chip fund fell 1.55% (Stock Titan). Nvidia is down about 27% this year (AP) and ends 2026 as the fourth most valuable US company, after starting it in first place (Yahoo Finance). Shown in red.",
-    hist:{ "NVDA":"-2.5%", "MU":"-2.0%", "AVGO":"-1.1%", "SMH fund":"-1.55%" },
-    ts:"AP, Stock Titan, Yahoo Finance · close Wed Dec 30",
+    detail:"Micron fell 2.6% on Thursday, its ninth straight loss (TheStreet Pro). Broadcom lost 1.7%, AMD 1.4% and Nvidia 1.3% (Stock Titan). Nvidia had its first annual decline since 2022 (Kiplinger). Shown in red.",
+    hist:{ "MU":"-2.6%", "AVGO":"-1.7%", "AMD":"-1.4%", "NVDA":"-1.3%" },
+    ts:"Stock Titan, TheStreet Pro, Kiplinger · close Thu Dec 31",
   },
   {
-    label:"Big Tech — Meta -2.3%", val:"META -2.3%", change:"Wed · GOOGL -1.2% · AAPL -1.0%",
+    label:"Airlines & Cruises — Hit by Oil", val:"JBLU -13.1%", change:"Thu · NCLH -5.1% · UAL -4.2%",
     dir:-1,
-    detail:"Meta fell 2.3% on Wednesday, Alphabet 1.2% and Apple 1.0% (AP). Snap rose 5.7% after agreeing to pay about $350 million to settle claims by dozens of states over features said to harm children (AP). Shown in red.",
-    hist:{ "META":"-2.3%", "GOOGL":"-1.2%", "AAPL":"-1.0%", "SNAP":"+5.7%" },
-    ts:"AP · close Wed Dec 30",
+    detail:"Travel stocks fell as fuel costs jumped: JetBlue lost 13.1%, Frontier 10.3%, Norwegian Cruise Line 5.1%, United 4.2% and Carnival 4.0% (Stock Titan). Delta fell 3.3% (Kiplinger). Shown in red.",
+    hist:{ "JBLU":"-13.1%", "NCLH":"-5.1%", "UAL":"-4.2%", "DAL":"-3.3%" },
+    ts:"Stock Titan, Kiplinger · close Thu Dec 31",
   },
   {
-    label:"Cybersecurity Stocks — Up Again", val:"RBRK +5.6%", change:"pre-mkt · CRWD +3.1% · OKTA +3.1%",
-    dir:1,
-    detail:"Security software stocks kept rising in premarket trading after Google said code for its Gemini 4 AI models was stolen: Rubrik 5.6%, CrowdStrike 3.1%, Okta 3.1%, Cloudflare 2.9% and Palo Alto Networks 2.6% (Investing.com via Yahoo Finance). On Wednesday Okta gained 4.8%, CrowdStrike 3.4%, Fortinet 3.3% and Palo Alto Networks 3% (AP). Shown in green.",
-    hist:{ "RBRK":"+5.6%", "CRWD":"+3.1%", "NET":"+2.9%", "PANW":"+2.6%" },
-    ts:"Investing.com via Yahoo Finance · pre-market Thu Dec 31 · AP, Wed Dec 30",
-  },
-  {
-    label:"Chip Export Bill — Law Tomorrow", val:"Jan 1", change:"unsigned · more limits on China",
+    label:"Canada Cars — Tariff Raised to 35%", val:"35%", change:"from 25% · start date not set",
     dir:-1,
-    detail:"The Export Controls Modernization Act of 2026 is set to become law on Friday, Jan 1, without President Trump's signature (StockAnalysis; AP). It tightens limits on advanced chips and chipmaking equipment for China. China's foreign ministry has promised countermeasures (Seoul Economic Daily, Dec 30). Shown in red.",
-    hist:{ "Becomes law":"Jan 1, 2027", "Signature":"None", "China":"Vows countermeasures", "Trade truce":"To Jul 10, 2027" },
-    ts:"StockAnalysis, AP, Seoul Economic Daily · Dec 27-30",
+    detail:"President Trump signed a proclamation on Thursday that raises the tariff on Canadian passenger vehicles to 35% from 25% and sets 35% on core Canadian auto parts. For goods that qualify under the USMCA trade deal it applies only to non-US content. It starts within a week of a Federal Register notice, which had not been published on Thursday evening. Prime Minister Carney called it entirely unjustified (Fox Business). Shown in red.",
+    hist:{ "New rate":"35%", "Old rate":"25%", "Start":"After official notice", "Canada":"Reviewing response" },
+    ts:"Fox Business, Irish Times · Dec 31-Jan 1",
   },
   {
-    label:"Cuba — Trump Praises Talks", val:"Talks?", change:"Havana: no negotiation",
-    dir:0,
-    detail:"President Trump said Secretary of State Rubio is having extremely good talks with Cuba (Gulf News; Times of Israel). A Cuban diplomat says there is no negotiation with the US (CNN). US forces hit military sites in Havana on Monday, Dec 28. Shown as neutral.",
-    hist:{ "Strike":"Mon Dec 28", "Trump":"Extremely good talks", "Havana":"No negotiation", "Ties":"Cut by Havana Dec 28" },
-    ts:"Gulf News, Times of Israel, CNN · Wed Dec 30",
-  },
-  {
-    label:"Gold — Worst Year Since 2013", val:"$3,549.95", change:"spot +0.81% today",
-    dir:0,
-    detail:"Spot gold was $3,549.95 an ounce at 6:00 AM ET, up 0.81% (Yahoo Finance), as investors looked for safety after the Iran report. It touched $3,509 earlier, a one-month low (FXStreet). Gold is on track for its biggest yearly loss since 2013: down more than 18% (Reuters via Business Recorder). Shown as neutral.",
-    hist:{ "vs Wed":"+0.81%", "Today's low":"$3,509", "1M":pct(3549.95,3669)+"%", "2026":"more than -18%" },
-    ts:"6:00 AM ET Thu Dec 31",
-  },
-  {
-    label:"Dollar — 22-Month High", val:"DXY ~107.0", change:"touched 107.32 today",
+    label:"China — Vows Retaliation on Car Ban", val:"Jan 1", change:"no measures named yet",
     dir:-1,
-    detail:"The dollar index traded around 107.0 after touching 107.32 earlier today, a 22-month high (FXStreet; Benzinga had 106.97). It is on track for its biggest yearly gain since 2015 (FXStreet). Shown in red: a strong dollar trims the overseas earnings of US companies.",
-    hist:{ "Now":"~107.0", "High today":"107.32", "2026":"nearly +9%", "Last this high":"early Mar 2025" },
-    ts:"FXStreet, 5:34 AM ET · Benzinga, 4:53 AM ET Thu Dec 31",
+    detail:"China's commerce ministry said today that it will take strong retaliatory measures against a new US law that bans Chinese-made cars for at least 15 years. It named no measures and gave no date (Seoul Economic Daily). Shown in red: more trade tension with China.",
+    hist:{ "US law":"Bans Chinese cars", "Runs":"At least 15 years", "China":"Will retaliate", "Measures":"None named" },
+    ts:"Seoul Economic Daily, Irish Times, AP · Dec 31-Jan 1",
   },
   {
-    label:"Bitcoin — Near $50,900", val:"$50,935", change:"+4.74%",
-    dir:0,
-    detail:"Bitcoin was $50,934.76 before the open, up 4.74% (Yahoo Finance, about 7:41 AM ET). It rose to about $51,500 on Wednesday evening from about $48,200 at the stock market close (Stock Titan). Shown as neutral.",
-    hist:{ "Change":"+4.74%", "Wed 4 PM":"~$48,200", "Wed 8 PM":"~$51,500" },
-    ts:"About 7:41 AM ET Thu Dec 31",
+    label:"Chip Export Law — Takes Effect", val:"In force", change:"bars Nvidia Blackwell sales to China",
+    dir:-1,
+    detail:"The Export Controls Modernization Act of 2026 takes effect without President Trump's signature. AP gives the date as Jan 1 and Bloomberg as Jan 2 (via Storm Media). It bars sales of Nvidia's Blackwell chips to China, keeps the older H200 eligible and raises fines to $1.2 million per violation (Chip Dispatch). China has promised countermeasures; its pause on earlier rare earth export rules ends on Jan 10 (Storm Media). Shown in red.",
+    hist:{ "Blackwell":"Barred", "H200":"Still eligible", "Fine":"$1.2M each", "Rare earth pause":"Ends Jan 10" },
+    ts:"Chip Dispatch, Storm Media · Dec 31-Jan 1",
   },
   {
-    label:"Jobless Claims — Due Today", val:"181K prior", change:"today 8:30 AM ET · exp. 185-190K",
+    label:"Tesla — Q4 Deliveries Due Saturday", val:"481,871 exp.", change:"Sat Jan 2 · year ago 418,227",
     dir:0,
-    detail:"Initial jobless claims for the week ended Dec 26 are due today at 8:30 AM ET. Forecasts are 185,000 (Finviz) to 190,000 (Yahoo Finance). The prior week was 181,000; continuing claims were 1.652 million (Labor Department, Wed Dec 23). Shown as neutral.",
-    hist:{ "Prior":"181K", "Expected":"185-190K", "Continuing":"1.652M", "4-wk avg":"184.5K" },
-    ts:"Finviz, Yahoo Finance · due Thu Dec 31, 8:30 AM ET",
+    detail:"Tesla is expected to report fourth-quarter deliveries on Saturday, Jan 2. The company-compiled average of 28 analyst estimates is 481,871 vehicles, against 418,227 a year earlier, and 16.8 GWh of energy storage (Not a Tesla App; Tesla Newswire). Shares closed at $389.99 on Thursday, up 0.63% (The Wall Street Republic). Shown as neutral.",
+    hist:{ "Expected":"481,871", "Q4 2025":"418,227", "Storage exp.":"16.8 GWh", "TSLA Thu":"+0.63%" },
+    ts:"Not a Tesla App, Tesla Newswire, The Wall Street Republic · Dec 30-31",
+  },
+  {
+    label:"Gold — Down 17.7% in 2026", val:"$3,578.62", change:"Thu about +1.6% spot",
+    dir:0,
+    detail:"Spot gold was $3,578.62 an ounce at 4:57 PM ET on Thursday, down 17.7% for the year (Longbridge), its weakest year since 2013. It rose about 1.6% on the day (The Rio Times) as investors looked for safety. Comex futures settled at $3,584.70 (Longbridge). Shown as neutral.",
+    hist:{ "Thu":"~+1.6%", "2026":"-17.7%", "Comex settle":"$3,584.70", "Weakest since":"2013" },
+    ts:"Spot at 4:57 PM ET Thu Dec 31 · Longbridge, The Rio Times",
+  },
+  {
+    label:"Dollar — Up About 9% in 2026", val:"DXY ~107.5", change:"Thu +0.5%",
+    dir:-1,
+    detail:"The dollar index rose about 0.5% on Thursday to about 107.5, its top level since February 2025, and gained about 9% in 2026 (TheStreet Pro), its strongest year since 2015 (Reuters via AOL). Shown in red: a strong dollar trims the overseas earnings of US companies.",
+    hist:{ "Thu":"+0.5%", "2026":"~+9%", "Last this high":"Feb 2025", "Strongest year since":"2015" },
+    ts:"TheStreet Pro, Reuters via AOL · Thu Dec 31",
+  },
+  {
+    label:"Bitcoin — Near $49,100", val:"~$49,105", change:"-4.2% in 24 hours",
+    dir:0,
+    detail:"Bitcoin was about $49,105 at 12:45 AM ET today, down about 4.2% in 24 hours (CoinGecko via Crypto Times). It rose above $51,500 on Thursday and then fell back (TheStreet Pro). Crypto trades through the holiday. Shown as neutral.",
+    hist:{ "24h":"-4.2%", "24h high":"~$51,365", "24h low":"~$48,948" },
+    ts:"12:45 AM ET Fri Jan 1 · CoinGecko via Crypto Times",
+  },
+  {
+    label:"Jobless Claims — 188K, Still Low", val:"188K", change:"exp. 185-190K · prior 182K",
+    dir:0,
+    detail:"Initial jobless claims were 188,000 in the week ended Dec 26, up from a revised 182,000 and between the 185,000 (TheStreet Pro) and 190,000 (Stock Titan) forecasts. Continuing claims were 1.637 million. Layoffs remain low. Shown as neutral.",
+    hist:{ "Actual":"188K", "Prior (rev.)":"182K", "Continuing":"1.637M", "4-wk avg":"186.25K" },
+    ts:"Labor Department via TheStreet Pro, Stock Titan · Thu Dec 31, 8:30 AM ET",
   },
   {
     label:"Chicago PMI — 53.9", val:"53.9", change:"exp. 56.6 · prior 57.4",
@@ -360,23 +368,23 @@ const CARDS = [
     ts:"Finviz · Wed Dec 30, 9:45 AM ET",
   },
   {
-    label:"China PMI — 49.5, As Forecast", val:"49.5", change:"prior 49.4 · services at 50.0",
+    label:"China PMI — 49.5, As Forecast", val:"49.5", change:"prior 49.4 · private survey Sunday night",
     dir:0,
-    detail:"China's official manufacturing PMI rose to 49.5 in December from 49.4, in line with forecasts and below 50 for a third month. The non-manufacturing index rose to 50.0 from 49.7 and the composite to 50.4 from 50.0 (National Bureau of Statistics via StockAnalysis and FXStreet). Shown as neutral.",
-    hist:{ "Manufacturing":"49.5 (exp. 49.5)", "Non-mfg":"50.0 (Nov 49.7)", "Composite":"50.4 (Nov 50.0)", "Out":"Wed evening ET" },
-    ts:"NBS via StockAnalysis, FXStreet · Thu Dec 31 in China",
+    detail:"China's official manufacturing PMI rose to 49.5 in December from 49.4, in line with forecasts and below 50 for a third month (National Bureau of Statistics via StockAnalysis and FXStreet). The private RatingDog manufacturing survey is due Sunday at 8:45 PM ET; a Reuters poll expects 51.1, down from 51.6 (StockNow). Shown as neutral.",
+    hist:{ "Manufacturing":"49.5 (exp. 49.5)", "Non-mfg":"50.0 (Nov 49.7)", "RatingDog exp.":"51.1 (Nov 51.6)", "RatingDog due":"Sun 8:45 PM ET" },
+    ts:"NBS via StockAnalysis, FXStreet · LiteFinance, StockNow · Dec 31",
   },
   {
-    label:"Mortgage Rates — New Reading at Noon", val:"7.21%", change:"prior week · Freddie Mac today 12 PM",
-    dir:0,
-    detail:"Freddie Mac publishes its weekly mortgage survey today at 12:00 PM ET. The 30-year rate was 7.21% in the week of Dec 24. FHFA house prices fell 0.6% in October, against a 0.1% drop expected, and the Case-Shiller 20-city index rose 2.4% from a year earlier (Finviz, Tue Dec 29). Shown as neutral.",
-    hist:{ "30Y prior":"7.21%", "15Y prior":"6.59%", "FHFA Oct":"-0.6% m/m", "CS 20-city":"+2.4% y/y" },
-    ts:"Freddie Mac Dec 24 · next Thu Dec 31, 12:00 PM ET · Finviz",
+    label:"Mortgage Rates — Rise to 7.25%", val:"7.25%", change:"prior 7.21% · year ago 6.15%",
+    dir:-1,
+    detail:"The average 30-year fixed mortgage rate rose to 7.25% from 7.21%, and the 15-year to 6.63% from 6.59% (Freddie Mac). A year ago they were 6.15% and 5.44%. The 30-year is at its top level since Nov 19 (The Company Chronicle). Shown in red: higher rates weigh on housing.",
+    hist:{ "30Y":"7.25%", "15Y":"6.63%", "30Y year ago":"6.15%", "Top since":"Nov 19 (7.28%)" },
+    ts:"Freddie Mac · Thu Dec 31, 12:00 PM ET",
   },
   {
     label:"Trade Deficit — Record $162.7B", val:"-$162.7B", change:"exp. about -$146B · prior -$149.7B",
     dir:-1,
-    detail:"The advance goods trade deficit widened to a record $162.7 billion in November from $149.7 billion, far more than the roughly $146 billion expected. Imports rose 1.8% to a record $373.6 billion and exports fell 3.0% (TheStreet Pro; Finviz). Shown in red: a wider deficit subtracts from Q4 GDP.",
+    detail:"The advance goods trade deficit widened to a record $162.7 billion in November from $149.7 billion, far more than the roughly $146 billion expected (TheStreet Pro; Finviz). The full trade report for November is due Thursday, Jan 7. Shown in red: a wider deficit subtracts from Q4 GDP.",
     hist:{ "Actual":"-$162.7B", "Exp.":"-$145.6B to -$146.0B", "Imports":"+1.8%", "Exports":"-3.0%" },
     ts:"Census, released Mon Dec 28, 8:30 AM ET · via TheStreet Pro, Finviz",
   },
@@ -411,29 +419,29 @@ const CARDS = [
   {
     label:"NFP — Nov -6K, Big Miss", val:"-6K", change:"Cons +86-90K · unemp 4.0%",
     dir:0,
-    detail:"Nonfarm payrolls fell by 6,000 in November vs about +86,000 to +90,000 expected (BLS, released Fri Dec 4, 8:30 AM ET). Unemployment fell to 4.0% from 4.1%, partly because the labor force shrank. Shown as neutral: weaker jobs hurt growth but ease pressure for more Fed hikes.",
-    hist:{ "1D":"—", "1W":"—", "1M":"Oct rev 144K", "YTD":"3-mo avg 47K" },
+    detail:"Nonfarm payrolls fell by 6,000 in November vs about +86,000 to +90,000 expected (BLS, released Fri Dec 4, 8:30 AM ET). Unemployment fell to 4.0% from 4.1%, partly because the labor force shrank. The December report is due Friday, Jan 8; forecasts center on +70,000 jobs and 4.1% unemployment (Admiral Markets; FX Leaders). Shown as neutral: weaker jobs hurt growth but ease pressure for more Fed hikes.",
+    hist:{ "Nov":"-6K", "Dec forecast":"+70K", "1M":"Oct rev 144K", "YTD":"3-mo avg 47K" },
     ts:"Released Fri Dec 4, 8:30 AM ET · next report Jan 8, 2027",
   },
   {
     label:"BoJ — 1.50%", val:"1.50%", change:"hiked Dec 18",
     dir:-1,
     detail:"The Bank of Japan raised its policy rate 25 bp to 1.50%, the highest since 1995, on Friday, Dec 18. Shown in red: global tightening.",
-    hist:{ "1D":"—", "1W":"—", "1M":"+25 bp Fri Dec 18", "YTD":"3 hikes in 2026" },
+    hist:{ "1D":"—", "1W":"—", "1M":"+25 bp Fri Dec 18", "2026":"3 hikes" },
     ts:"BoJ decision, Fri Dec 18",
   },
   {
     label:"ECB — Hiked to 2.75%", val:"2.75%", change:"+25 bp Thu Dec 17",
     dir:-1,
     detail:"The European Central Bank raised its deposit rate 25 bp to 2.75% on Thursday, Dec 17. Shown in red: global tightening.",
-    hist:{ "1D":"—", "1W":"—", "1M":"+25 bp Dec 17", "YTD":"3 hikes (Jun, Sep, Dec)" },
+    hist:{ "1D":"—", "1W":"—", "1M":"+25 bp Dec 17", "2026":"3 hikes (Jun, Sep, Dec)" },
     ts:"ECB decision, Thu Dec 17",
   },
   {
     label:"BoE — Held 4.00%, 5-4 Vote", val:"4.00%", change:"4 votes for 4.25%",
     dir:0,
     detail:"The Bank of England held Bank Rate at 4.00% on Thursday, Dec 17, in a 5-4 vote, with four members voting for a hike. Shown as neutral.",
-    hist:{ "1D":"—", "1W":"—", "1M":"Hold 5-4 Dec 17", "YTD":"—" },
+    hist:{ "1D":"—", "1W":"—", "1M":"Hold 5-4 Dec 17", "2026":"—" },
     ts:"BoE decision, Thu Dec 17",
   },
 ];
@@ -456,7 +464,7 @@ function Card({ card }) {
         padding:"14px 16px", cursor:"pointer", transition:"border-color .2s",
         gridColumn: open ? "1 / -1" : undefined }}
     >
-      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
+      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:8 }}>
         <div style={{ color:C.muted, fontSize:11, fontWeight:600, letterSpacing:1, textTransform:"uppercase" }}>{card.label}</div>
         <div style={{ color:chgColor, fontSize:12, fontWeight:700 }}>{card.change}</div>
       </div>
@@ -483,39 +491,39 @@ function WhyMoving() {
   const blocks = [
     {
       color:C.red,
-      title:"① GEOPOLITICS — Report That Trump Is Weighing New Iran Strikes",
-      body:"President Trump is considering new strikes on Iran and met his national security team at Mar-a-Lago on Wednesday, The New York Times and Axios reported; no final decision has been made (via Euronews and Gulf News). The Saudi-led coalition shot down a Houthi missile fired toward the Riyadh region early today (Gulf News). S&P 500 futures were down 0.5%, Nasdaq-100 futures 0.6% and Dow futures 0.5% at about 7:41 AM ET, and the VIX rose to 17.97 from 16.82 (Yahoo Finance).",
+      title:"① GEOPOLITICS — Trump Says Nothing Is Imminent on Iran",
+      body:"President Trump said on Thursday evening that nothing was imminent on Iran, but that Iran is misbehaving (ABC News; Reuters via The Korea Times). Reports that he was weighing new strikes had pushed stocks down and oil up earlier in the day. People in Iran reported explosions early on Friday, and both Iran and the US denied any military activity (Euronews). Iran plans talks with regional foreign ministers, reported for Sunday. US markets cannot react until futures reopen on Sunday evening.",
     },
     {
       color:C.cyan,
-      title:"② OIL — WTI Jumps 6% to About $81",
-      body:"WTI was up 6.0% at $80.95 and March Brent up 6.05% at $89.42 at 5:15 AM ET (Reuters via Business Recorder). Thin holiday trading made the move larger. It more than reverses Wednesday, when WTI fell 3.3% to $76.36 after US crude stocks rose by 4.96 million barrels (EIA via Finviz). Brent is up about 45% this year and WTI close to 40%, their biggest gains since 2021 (Reuters).",
+      title:"② OIL — WTI Settles Up 5.9%, Brent Up 7.1%",
+      body:"WTI settled at $80.87 and March Brent at $90.33 on Thursday (Reuters via Business Recorder). Analysts said thin holiday trading likely made the move larger. For 2026, Brent gained about 48% and WTI about 41%, their biggest annual gains since 2021. Airlines and cruise lines fell: JetBlue lost 13.1%, Norwegian Cruise Line 5.1% and United 4.2% (Stock Titan).",
     },
     {
       color:C.accent,
-      title:"③ BONDS & FED — 10-Year at 5.15%; Minutes Point to More Hikes",
-      body:"The 10-year Treasury yield rose to about 5.15% from 5.06% and the 2-year to about 4.91% from 4.84%, as higher oil revived inflation worries (StockAnalysis). Fed minutes published on Wednesday said almost all officials judged that further rate increases would likely be appropriate, and a couple saw merit in a half-point move in December (Quartz). Traders see about an 85% chance of a hike in January (CME FedWatch via Benzinga). No Fed speakers are scheduled today (Finviz; Federal Reserve Board calendar).",
+      title:"③ BONDS & FED — 10-Year Ends the Year at 5.21%",
+      body:"The 10-year Treasury yield rose 15 bp to 5.21% on Thursday, its highest year-end level since 1999, and the 2-year rose 15 bp to 4.98% (US Treasury data; Stock Titan). Higher oil revived inflation worries, and jobless claims stayed low at 188,000. Traders see about an 87% chance of a Fed hike on Jan 27 (CME FedWatch via The Wall Street Republic) and three quarter-point hikes in the first half of 2027 (Reuters via Business Recorder).",
     },
     {
       color:C.orange,
-      title:"④ COPPER — 15% Import Tariff Starts Tomorrow; Miners Surge",
-      body:"President Trump signed a 15% tariff on refined copper imports that starts on Jan 1 and rises to 30% in 2028 (White House). London copper rose as much as 9.02% (Yahoo Finance). In premarket trading Freeport-McMoRan was up nearly 13%, Hudbay 12% and Southern Copper 6.7% (Investing.com via Yahoo Finance). The tariff helps US producers but raises costs for manufacturers.",
+      title:"④ TRADE — Copper Tariff Starts; Canada and China Push Back",
+      body:"A 15% US tariff on refined copper starts today and rises to 30% in 2028. US copper rose 10.06% on Thursday and Freeport-McMoRan 12.5% (Stock Titan). President Trump also raised the tariff on Canadian cars to 35% from 25%; the start date is not set, and Canada is reviewing its response (Fox Business). China's commerce ministry promised today to retaliate against a US law that bans Chinese cars (Seoul Economic Daily).",
     },
     {
       color:C.yellow,
-      title:"⑤ TECH — Chips Fell Before the Export Law; Security Stocks Rise Again",
-      body:"Nvidia lost 2.5% on Wednesday, Micron 2.0% and Broadcom 1.1%, two days before a law that further limits chip sales to China takes effect (AP). Meta fell 2.3% and Alphabet 1.2%. Security software went the other way after the theft of Google's Gemini code: in premarket trading Rubrik was up 5.6% and CrowdStrike and Okta 3.1% each (Investing.com via Yahoo Finance).",
+      title:"⑤ TECH — Chips Fall as the Export Law Takes Effect",
+      body:"Micron fell 2.6% on Thursday, its ninth straight loss (TheStreet Pro), Broadcom 1.7% and Nvidia 1.3% (Stock Titan). A new US law bars sales of Nvidia's Blackwell chips to China (Chip Dispatch). China has promised countermeasures, and its pause on earlier rare earth export rules ends on Jan 10 (Storm Media). Tesla is expected to report fourth-quarter deliveries on Saturday; analysts expect about 482,000.",
     },
     {
       color:C.green,
-      title:"⑥ BACKDROP — Last Session of 2026; S&P Up 7.1% for the Year",
-      body:"The S&P 500 fell 0.84% to 7,331.44 on Wednesday, its third straight loss, with about 86% of its stocks lower (AP). It has fallen on the last trading day of the year five years in a row (Carson Group via Benzinga). Today's data: jobless claims at 8:30 AM ET and Freddie Mac mortgage rates at noon. Bonds close early at 2:00 PM ET; stocks trade a full day. The dollar index was near 107.0 after a 22-month high of 107.32 (FXStreet), and spot gold was $3,549.95, on track for its worst year since 2013.",
+      title:"⑥ BACKDROP — S&P 500 Ends 2026 Up 6.1%",
+      body:"The S&P 500 fell 0.90% to 7,265.61 on Thursday, its fourth straight loss, and still gained 6.1% for the year (AP). That is its fourth straight annual gain and the smallest of the four. It fell 1.08% in December, a fourth straight monthly loss (Stock Titan). The Nasdaq gained 5.4% in 2026, the Dow 3.0% and the Russell 2000 5.6%. Gold lost 17.7% and the dollar index gained about 9%. Trading resumes on Monday, Jan 4, and the December jobs report is due on Friday, Jan 8.",
     },
   ];
   return (
     <div style={{ marginTop:20 }}>
       <div style={{ color:C.accent, fontWeight:800, fontSize:15, marginBottom:12 }}>
-        🔍 WHAT'S DRIVING MARKETS — Thu Dec 31, 2026 (pre-market)
+        🔍 WHAT'S DRIVING MARKETS — Fri Jan 1, 2027 (holiday review, data as of Thu Dec 31 close)
       </div>
       {blocks.map((b,i) => (
         <div key={i} style={{ borderLeft:`3px solid ${b.color}`, paddingLeft:14, marginBottom:16 }}>
@@ -529,20 +537,24 @@ function WhyMoving() {
 
 function WeekAhead() {
   const days = [
-    { date:"Mon Dec 28", label:"✅ S&P -0.16% · Dow -0.11% · Nasdaq -0.38%", state:"done",
-      items:["S&P 7,418.97 · Dow 50,481.92 · Nasdaq 25,090.63 · VIX 15.43","Goods trade deficit: record $162.7B (exp. about $146B)","US strike on Havana; Cuba cut diplomatic ties"] },
-    { date:"Tue Dec 29", label:"✅ S&P -0.34% · Dow -0.05% · Nasdaq -0.61%", state:"done",
-      items:["S&P 7,393.40 · Dow 50,455.94 · Nasdaq 24,936.33 · VIX 15.55","Case-Shiller 20-city 2.4% y/y; FHFA -0.6% m/m (exp. -0.1%)","$44B 7Y auction: 4.985%, weak demand"] },
     { date:"Wed Dec 30", label:"✅ S&P -0.84% · Dow -0.98% · Nasdaq -0.83%", state:"done",
-      items:["S&P 7,331.44 · Dow 49,962.51 · Nasdaq 24,729.82 · VIX 16.82","Chicago PMI: 53.9 (exp. 56.6, prior 57.4)","EIA crude stocks: +4.96M barrels (exp. -0.5M)","FOMC minutes: almost all officials see more hikes","China manufacturing PMI: 49.5 (as expected)"] },
-    { date:"Thu Dec 31", label:"📌 TODAY · Last Trading Day of 2026", state:"current",
-      items:["8:30 AM: jobless claims (exp. 185-190K, prior 181K)","10:30 AM: EIA natural gas stocks (exp. -92 Bcf, prior -101 Bcf)","12:00 PM: Freddie Mac mortgage rates (prior 7.21%)","2:00 PM: bond market closes early; stocks close at 4:00 PM as usual","4:30 PM: Fed balance sheet (prior $6.758T)"] },
-    { date:"Fri Jan 1", label:"🔜 Markets Closed", state:"pending",
-      items:["New Year's Day","Chip export bill becomes law without signature","15% refined copper tariff starts"] },
-    { date:"Jan 4-5", label:"🔜 First Sessions of 2027", state:"pending",
-      items:["Mon 10:00 AM: construction spending","Tue 10:00 AM: ISM manufacturing (prior 55.4)","Tue 10:00 AM: JOLTS job openings (prior 7.739M)","Tue: Santa Claus rally window ends"] },
-    { date:"Jan 6-8", label:"🔜 Jobs Report Friday", state:"pending",
-      items:["Wed 8:15 AM: ADP jobs (prior 76K)","Wed 8:30 AM: Fed's Barkin speaks in Raleigh","Wed AMC: Constellation Brands earnings","Thu 8:30 AM: trade balance; 10:00 AM: ISM services (prior 55.8)","Fri 8:30 AM: December jobs report (prior -6K)"] },
+      items:["S&P 7,331.44 · Dow 49,962.51 · Nasdaq 24,729.82 · VIX 16.82","Chicago PMI: 53.9 (exp. 56.6, prior 57.4)","FOMC minutes: almost all officials see more hikes"] },
+    { date:"Thu Dec 31", label:"✅ S&P -0.90% · Dow -0.88% · Nasdaq -0.96%", state:"done",
+      items:["S&P 7,265.61 · Dow 49,520.78 · Nasdaq 24,493.17 · VIX 17.69","Jobless claims: 188K (exp. 185-190K, prior 182K)","30-year mortgage rate: 7.25% (prior 7.21%)","WTI $80.87 (+5.9%) · Brent $90.33 (+7.1%)"] },
+    { date:"Fri Jan 1", label:"📌 TODAY · Markets Closed (New Year's Day)", state:"current",
+      items:["15% refined copper tariff starts","US chip export law takes effect","China vows retaliation over US ban on Chinese cars"] },
+    { date:"Sat-Sun Jan 2-3", label:"🔜 Weekend", state:"pending",
+      items:["Sat: Tesla Q4 deliveries expected (exp. 481,871)","Sun: Iran's talks with regional foreign ministers (reported)","Sun evening: US futures reopen","Sun 8:45 PM: China RatingDog manufacturing PMI (exp. 51.1, prior 51.6)"] },
+    { date:"Mon Jan 4", label:"🔜 First Session of 2027", state:"pending",
+      items:["8:00 AM: Fed's Barr (panel on AI)","10:00 AM: construction spending, Nov (exp. +0.5%, prior +1.7%)","2:30 PM: Fed's Cook (panel on AI)"] },
+    { date:"Tue Jan 5", label:"🔜 ISM & JOLTS", state:"pending",
+      items:["10:00 AM: ISM manufacturing, Dec (exp. about 55, prior 55.4)","10:00 AM: JOLTS job openings, Nov (exp. 7.75M, prior 7.739M)","Santa Claus rally window ends"] },
+    { date:"Wed Jan 6", label:"🔜 ADP & Fed Speakers", state:"pending",
+      items:["8:15 AM: ADP jobs, Dec (exp. 40-45K, prior 76K)","8:30 AM: Fed's Barkin in Raleigh","9:25 AM: Fed's Jefferson (welcoming remarks)","10:30 AM: EIA oil stocks","1:00 PM: Fed's Daly on monetary policy","5:00 PM: Fed's Bowman","AMC: Constellation Brands earnings"] },
+    { date:"Thu Jan 7", label:"🔜 Trade & Services", state:"pending",
+      items:["8:30 AM: trade balance, Nov (exp. -$118.4B, prior -$120.3B)","8:30 AM: jobless claims (exp. 193K, prior 188K)","10:00 AM: ISM services, Dec (exp. 55.3, prior 55.8); factory orders, Nov (exp. -0.5%, prior +1.0%)","12:00 PM: Fed's Jefferson on bank lending and policy"] },
+    { date:"Fri Jan 8", label:"🔜 December Jobs Report", state:"pending",
+      items:["8:30 AM: payrolls (exp. +70K, prior -6K); unemployment (exp. 4.1%, prior 4.0%)","10:00 AM: University of Michigan sentiment, Jan (exp. 55.8)"] },
   ];
   const stateColor = { done:C.green, current:C.accent, pending:C.muted };
   const stateBorder = { done:C.green, current:C.accent, pending:C.border };
@@ -560,26 +572,26 @@ function WeekAhead() {
           </div>
         ))}
       </div>
-      <div style={{ color:C.muted, fontSize:10, marginTop:8 }}>All times ET. Data times, prior values and results per the Finviz economic calendar. Jobless claims forecasts: Finviz 185K, Yahoo Finance 190K. Early bond close per Yahoo Finance. Barkin's speech per the Richmond Fed. Constellation Brands date per Admiral Markets. Finviz and the Federal Reserve Board calendar list no Fed speakers today.</div>
+      <div style={{ color:C.muted, fontSize:10, marginTop:8 }}>All times ET. Release times and forecasts: Admiral Markets, FX Leaders, Investrade, Economy Facts and the BLS schedule. Fed speakers: Federal Reserve Board calendar (via Waypoint Quant and Economy Facts), Richmond Fed and San Francisco Fed. China PMI: LiteFinance and StockNow. Futures hours: Finance Calendar.</div>
     </div>
   );
 }
 
 function EarningsRecap() {
   const earns = [
-    { co:"MU",    date:"Thu Dec 17 AMC", eps:"Adj $39.93 vs $38.44 ✓",    rev:"$63.61B vs $62.16B ✓",   note:"Q2 guide $68.0B ± $1.5B; fell this week on CXMT competition and export limits.", verdict:"BEAT", stock:"-2.0% Wed Dec 30" },
+    { co:"MU",    date:"Thu Dec 17 AMC", eps:"Adj $39.93 vs $38.44 ✓",    rev:"$63.61B vs $62.16B ✓",   note:"Q2 guide $68.0B ± $1.5B; has since fallen nine sessions in a row.", verdict:"BEAT", stock:"-2.6% Thu Dec 31" },
     { co:"NKE",   date:"Thu Dec 17 AMC", eps:"$0.37 vs $0.38 ✗",          rev:"$11.02B vs $11.10B ✗",   note:"Revenue -11%; Greater China -29%; Converse -27%.", verdict:"MISS", stock:"-6.65% Fri Dec 18" },
-    { co:"CCL",   date:"Fri Dec 18 BMO", eps:"Adj $0.24 vs $0.22-0.25",   rev:"$6.46B (record Q4)",      note:"FY26 revenue $27.7B; dividend +33% to $0.20; FY27 adj EPS ~$2.50.", verdict:"SPLIT", stock:"+6.51% Fri Dec 18" },
+    { co:"CCL",   date:"Fri Dec 18 BMO", eps:"Adj $0.24 vs $0.22-0.25",   rev:"$6.46B (record Q4)",      note:"FY26 revenue $27.7B; dividend +33% to $0.20; FY27 adj EPS ~$2.50.", verdict:"SPLIT", stock:"-4.0% Thu Dec 31" },
     { co:"PAYX",  date:"Tue Dec 22 BMO", eps:"Adj $1.30 vs ~$1.27-1.29 ✓", rev:"$1.626B vs ~$1.62-1.64B",  note:"Rev +4%; Mgmt Solutions growth outlook cut to 4-4.5%; PEO/Insurance raised to 8.5-9.5%; adj EPS growth 8-9%.", verdict:"BEAT", stock:"+2.9% midday Dec 22" },
     { co:"KBH",   date:"Tue Dec 22 AMC", eps:"$1.07 vs $1.23 ✗",          rev:"$1.54B vs $1.56B ✗",      note:"Net orders -24% to 1,827; deliveries -10% to 3,240; buyers paused on rates, inflation, geopolitics.", verdict:"MISS", stock:"-3.6% AH Dec 22" },
   ];
-  const tonight = ["Today: no major reports","Tonight: no major reports","Fri Jan 1: markets closed","Jan 6 AMC: Constellation Brands","Jan 14: JPMorgan, Citi, Wells Fargo, TSMC","Jan 15: Bank of America"];
-  const preopen = ["S&P 500 futures -0.5%","Nasdaq-100 futures -0.6%","Dow futures -0.5%","VIX 17.97 (+6.84%)","10Y ~5.15% · 2Y ~4.91%","WTI $80.95 · gold $3,549.95 spot"];
+  const tonight = ["Today: markets closed, no reports","Sat Jan 2: Tesla Q4 deliveries","Jan 6 AMC: Constellation Brands","Jan 12 BMO: Delta Air Lines","Jan 14: JPMorgan, Citi, TSMC; Wells Fargo expected","Jan 15: Bank of America"];
+  const closes = ["S&P 500 7,265.61 (-0.90%)","Nasdaq 24,493.17 (-0.96%)","Dow 49,520.78 (-0.88%)","VIX 17.69 (+5.17%)","10Y 5.21% · 2Y 4.98%","WTI $80.87 · gold $3,578.62 spot"];
   const vColor = { BEAT:C.green, MISS:C.red, SPLIT:C.yellow, WATCH:C.cyan, RAISE:C.green };
   const stkColor = s => s.startsWith("+") || s.startsWith("Higher") ? C.green : (s.startsWith("−") || s.startsWith("-") || s.startsWith("~-") || s.startsWith("Fell")) ? C.red : C.muted;
   return (
     <div style={{ marginTop:20 }}>
-      <div style={{ color:C.accent, fontWeight:800, fontSize:15, marginBottom:10 }}>📊 EARNINGS RECAP — No Major Reports Today or This Week</div>
+      <div style={{ color:C.accent, fontWeight:800, fontSize:15, marginBottom:10 }}>📊 EARNINGS RECAP — No Reports Today (Holiday)</div>
       <div style={{ overflowX:"auto" }}>
         <table style={{ width:"100%", borderCollapse:"collapse", fontSize:11.5 }}>
           <thead>
@@ -607,9 +619,9 @@ function EarningsRecap() {
         </table>
       </div>
       <div style={{ background:C.bg, border:`1px solid ${C.accent}`, borderRadius:8, padding:12, marginTop:12 }}>
-        <div style={{ color:C.accent, fontWeight:700, fontSize:12, marginBottom:6 }}>📅 Pre-Market, about 7:41 AM ET (top) · Coming Up (bottom)</div>
+        <div style={{ color:C.accent, fontWeight:700, fontSize:12, marginBottom:6 }}>📅 Thursday Dec 31 Closes (top) · Coming Up (bottom)</div>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:8 }}>
-          {preopen.map((n,i) => (
+          {closes.map((n,i) => (
             <div key={i} style={{ background:C.card, borderRadius:6, padding:"6px 10px", color:C.text, fontSize:11 }}>
               🔔 {n}
             </div>
@@ -623,7 +635,7 @@ function EarningsRecap() {
           ))}
         </div>
         <div style={{ color:C.muted, fontSize:11, marginTop:8 }}>
-          No notable earnings are due today (Yahoo Finance). January bank dates are per HeyGoTrade; the Constellation Brands and TSMC dates are per company notices, Admiral Markets and Investing Muse. Yields are 5:37-5:41 AM ET readings, WTI is 5:15 AM ET and gold is 6:00 AM ET. Paychex and KB Home figures are from their Dec 22 releases and 8-Ks; Nike and Carnival figures are from their releases and closing moves.
+          Constellation Brands, Delta, JPMorgan, TSMC and Bank of America dates per company notices; Citi and Wells Fargo per Admiral Markets (Wells Fargo has not confirmed its date). Paychex and KB Home figures are from their Dec 22 releases and 8-Ks; Micron, Nike and Carnival results are from their releases.
         </div>
       </div>
     </div>
@@ -632,8 +644,8 @@ function EarningsRecap() {
 
 const VIX_ZONES = [
   { range:"< 15",    label:"Complacency",  color:C.green,  desc:"Where the VIX closed Thursday, Dec 24 (14.82), after falling 59% from its Nov 20 close of 35.89, the biggest five-week drop in Cboe data back to 1990 (24/7 Wall St.)." },
-  { range:"15–20",   label:"Normal",       color:C.yellow, desc:"CURRENT ZONE (17.97 before the open, up 6.84% from Wednesday's 16.82 close). Also where it closed Dec 18-23 (15.68-17.39) and Dec 28-30 (15.43-16.82)." },
-  { range:"20–30",   label:"Elevated",     color:C.orange, desc:"Where VIX closed Dec 11-17 (20.4-25.4) and most of Nov 23-30. New US strikes on Iran, a further oil spike or a Chinese response to the chip law could put it back here." },
+  { range:"15–20",   label:"Normal",       color:C.yellow, desc:"CURRENT ZONE (17.69 at Thursday's close, up 5.17% from 16.82). Also where it closed Dec 18-23 (15.68-17.39) and Dec 28-30 (15.43-16.82)." },
+  { range:"20–30",   label:"Elevated",     color:C.orange, desc:"Where VIX closed Dec 11-17 (20.4-25.4) and most of Nov 23-30. New US strikes on Iran, a further oil spike or Chinese retaliation over chips and cars could put it back here." },
   { range:"30–40",   label:"Fear",         color:C.red,    desc:"Where VIX was Fri Nov 20 (35.89 close, 40.03 intraday)." },
   { range:"> 40",    label:"Panic / Crisis",color:C.panic, desc:"Systemic risk. COVID: 82. GFC: 80. 2022 peak: 38. Briefly touched Nov 20. Tail risk: AI-credit event + bank stress + crypto deleveraging." },
 ];
@@ -646,16 +658,16 @@ export default function App() {
       <div>
         <div style={{ background:C.card, border:`2px solid ${C.yellow}`, borderRadius:10, padding:16, marginBottom:20 }}>
           <div style={{ color:C.yellow, fontWeight:800, fontSize:14, marginBottom:6 }}>
-            🗓️ THURSDAY PRE-MARKET — Oil Jumps 6% on Iran Report · Futures Lower · Last Session of 2026
+            🗓️ HOLIDAY REVIEW — S&P 500 Ends 2026 Up 6.1% After Four Straight Losses · Markets Closed Today
           </div>
           <div style={{ color:C.text, fontSize:12, lineHeight:1.9 }}>
-            <strong style={{ color:C.cyan }}>Futures (about 7:41 AM ET):</strong> S&P -0.5%, Nasdaq-100 -0.6%, Dow -0.5%; VIX 17.97 from 16.82.
-            <strong style={{ color:C.red }}> Iran:</strong> Trump is weighing new strikes, with no decision yet.
-            <strong style={{ color:C.yellow }}> Oil:</strong> WTI $80.95, Brent $89.42, both up about 6%.
-            <strong style={{ color:C.accent }}> Fed and bonds:</strong> 10Y near 5.15%; minutes show almost all officials see more hikes; January hike ~85%.
-            <strong style={{ color:C.orange }}> Copper:</strong> 15% import tariff from Jan 1; Freeport up nearly 13% before the open.
-            <strong style={{ color:C.panic }}> Today:</strong> jobless claims 8:30 AM, mortgage rates 12 PM, bonds close 2 PM.
-            Gold $3,549.95 spot, DXY ~107.0, Bitcoin ~$50,900.
+            <strong style={{ color:C.cyan }}>Thursday's close:</strong> S&P 7,265.61 (-0.90%), Nasdaq 24,493.17 (-0.96%), Dow 49,520.78 (-0.88%); VIX 17.69.
+            <strong style={{ color:C.red }}> Iran:</strong> Trump says nothing is imminent; no decision on strikes is known.
+            <strong style={{ color:C.yellow }}> Oil:</strong> WTI $80.87 (+5.9%), Brent $90.33 (+7.1%).
+            <strong style={{ color:C.accent }}> Fed and bonds:</strong> 10Y 5.21%, the highest year-end level since 1999; January hike ~87%.
+            <strong style={{ color:C.orange }}> Trade:</strong> 15% copper tariff starts today; Canadian car tariff raised to 35%; China vows to retaliate over the US ban on its cars.
+            <strong style={{ color:C.panic }}> Next:</strong> Tesla deliveries Saturday, trading resumes Monday, jobs report Jan 8.
+            Gold $3,578.62 spot, DXY ~107.5, Bitcoin ~$49,105.
           </div>
         </div>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))", gap:12, marginTop:20 }}>
@@ -666,7 +678,7 @@ export default function App() {
     if (tab === 1) return (
       <div>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))", gap:12 }}>
-          {CARDS.filter(c => ["S&P 500 — Futures Down 0.5%","Nasdaq — Futures Down 0.6%","Dow Jones — Below 50,000","VIX — Up to About 18","Breadth — 86% of Stocks Fell","Last Day of the Year — Weak Record","Copper Miners — Freeport +13%","Chip Stocks — Nvidia Fell 2.5%","Big Tech — Meta -2.3%","Cybersecurity Stocks — Up Again","Chip Export Bill — Law Tomorrow","Iran — Trump Weighs New Strikes","Cuba — Trump Praises Talks","Bitcoin — Near $50,900"].includes(c.label)).map((c,i) => <Card key={i} card={c} />)}
+          {CARDS.filter(c => ["S&P 500 — Ends 2026 Up 6.1%","Nasdaq — Ends 2026 Up 5.4%","Dow Jones — Ends 2026 Up 3.0%","VIX — Closes at 17.69","Breadth — 439 Stocks Fell","Last Day of the Year — Sixth Loss in a Row","Copper Miners — Freeport +12.5%","Chip Stocks — Micron -2.6%","Airlines & Cruises — Hit by Oil","Tesla — Q4 Deliveries Due Saturday","Canada Cars — Tariff Raised to 35%","China — Vows Retaliation on Car Ban","Chip Export Law — Takes Effect","Iran — Trump: Nothing Imminent","Bitcoin — Near $49,100"].includes(c.label)).map((c,i) => <Card key={i} card={c} />)}
         </div>
         <div style={{ background:C.card, borderRadius:10, padding:16, marginTop:20 }}>
           <div style={{ color:C.text, fontWeight:700, marginBottom:12 }}>Normalized Performance (Jan 2020 = 100)</div>
@@ -687,7 +699,7 @@ export default function App() {
           </ResponsiveContainer>
         </div>
         <div style={{ background:C.card, borderRadius:10, padding:16, marginTop:16 }}>
-          <div style={{ color:C.text, fontWeight:700, marginBottom:6 }}>EOY 2026 Scenarios (Updated Thu Dec 31)</div>
+          <div style={{ color:C.text, fontWeight:700, marginBottom:6 }}>EOY 2026 Scenarios (Expired Thu Dec 31 · Final Result)</div>
           <div style={{ color:C.muted, fontSize:12, lineHeight:1.6, marginBottom:12 }}>
             The S&P 500 started 2026 at <strong style={{ color:C.text }}>{fmt2(SP_YEAR_START)}</strong>. If it ends the year at each scenario's level, the full-year result would be:
           </div>
@@ -705,7 +717,7 @@ export default function App() {
             );
           })}
           <div style={{ color:C.muted, fontSize:10.5, lineHeight:1.6, marginTop:4, borderTop:`1px solid ${C.border}`, paddingTop:8 }}>
-            Method: Base = latest close ({fmt2(SP_CURRENT)}, Wed Dec 30); Bull/Bear = close × (1 ± VIX/100 × √(days/252)). VIX 16.82, 1 trading day left → ±1.1%. Rounded to the nearest 25. Scenario ranges, not forecasts.
+            Final result: the S&P 500 closed 2026 at {fmt2(SP_CURRENT)} (Thu Dec 31), a full-year gain of {retStr(SP_CURRENT,SP_YEAR_START)}. No trading days remain, so these scenarios have expired and no new targets were set. The levels above are the last published set (Dec 31 edition). Method: Base = latest close then (7,331.44, Wed Dec 30); Bull/Bear = close × (1 ± VIX/100 × √(days/252)). VIX 16.82, 1 trading day left → ±1.1%. Rounded to the nearest 25. Scenario ranges, not forecasts.
           </div>
         </div>
         <EarningsRecap />
@@ -714,10 +726,10 @@ export default function App() {
     if (tab === 2) return (
       <div>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))", gap:12 }}>
-          {CARDS.filter(c => ["10Y Yield — Jumps to 5.15%","2Y Yield — Up to 4.91%","Fed Funds Rate — 4.00-4.25%","FOMC Minutes — More Hikes Likely","Fed Speakers — None Scheduled","PCE — Core 3.4%, 3-Year High","Dollar — 22-Month High","BoJ — 1.50%","ECB — Hiked to 2.75%","BoE — Held 4.00%, 5-4 Vote"].includes(c.label)).map((c,i) => <Card key={i} card={c} />)}
+          {CARDS.filter(c => ["10Y Yield — Ends the Year at 5.21%","2Y Yield — Jumps to 4.98%","Fed Funds Rate — 4.00-4.25%","FOMC Minutes — More Hikes Likely","Fed Speakers — None Today","PCE — Core 3.4%, 3-Year High","Dollar — Up About 9% in 2026","BoJ — 1.50%","ECB — Hiked to 2.75%","BoE — Held 4.00%, 5-4 Vote"].includes(c.label)).map((c,i) => <Card key={i} card={c} />)}
         </div>
         <div style={{ background:C.card, borderRadius:10, padding:16, marginTop:20 }}>
-          <div style={{ color:C.text, fontWeight:700, marginBottom:12 }}>Yield Curve (Wed Dec 30)</div>
+          <div style={{ color:C.text, fontWeight:700, marginBottom:12 }}>Yield Curve (Thu Dec 31)</div>
           <ResponsiveContainer width="100%" height={260}>
             <BarChart data={YIELD_CURVE}>
               <CartesianGrid strokeDasharray="3 3" stroke={C.border} />
@@ -730,7 +742,7 @@ export default function App() {
             </BarChart>
           </ResponsiveContainer>
           <div style={{ color:C.muted, fontSize:11, marginTop:6 }}>
-            Treasury par yields for Wednesday, Dec 30 (via centralbank.watch). Early today the 10-year traded near 5.15% and the 2-year near 4.91%.
+            Treasury par yields for Thursday, Dec 31 (US Treasury data via Rate Workbench and CEO.com.pl). The bond market is closed today.
           </div>
         </div>
         <div style={{ background:C.card, borderRadius:10, padding:16, marginTop:16 }}>
@@ -755,7 +767,7 @@ export default function App() {
     if (tab === 3) return (
       <div>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))", gap:12 }}>
-          {CARDS.filter(c => ["Crude Oil (WTI) — $80.95","US Crude Stocks — Up 5.0M Barrels","Saudi Arabia — Missile Shot Down","Gold — Worst Year Since 2013","Copper Tariff — 15% From Jan 1","Jobless Claims — Due Today","Chicago PMI — 53.9","China PMI — 49.5, As Forecast","Mortgage Rates — New Reading at Noon","Trade Deficit — Record $162.7B","PCE — Core 3.4%, 3-Year High","GDP & Durables — Mixed","Consumer Confidence — 92.2","CPI — November In Line","NFP — Nov -6K, Big Miss"].includes(c.label)).map((c,i) => <Card key={i} card={c} />)}
+          {CARDS.filter(c => ["Crude Oil (WTI) — $80.87","US Crude Stocks — Up 5.0M Barrels","Gulf Shipping — Mine Claims","Gold — Down 17.7% in 2026","Copper Tariff — 15% Starts Today","Jobless Claims — 188K, Still Low","Chicago PMI — 53.9","China PMI — 49.5, As Forecast","Mortgage Rates — Rise to 7.25%","Trade Deficit — Record $162.7B","PCE — Core 3.4%, 3-Year High","GDP & Durables — Mixed","Consumer Confidence — 92.2","CPI — November In Line","NFP — Nov -6K, Big Miss"].includes(c.label)).map((c,i) => <Card key={i} card={c} />)}
         </div>
         <div style={{ background:C.card, borderRadius:10, padding:16, marginTop:20 }}>
           <div style={{ color:C.text, fontWeight:700, marginBottom:12 }}>CPI Trend</div>
@@ -806,7 +818,7 @@ export default function App() {
           <div style={{ color:C.text, fontSize:13, lineHeight:1.7, marginBottom:16 }}>
             The CBOE Volatility Index (VIX) measures the market's expectation of 30-day S&P 500 volatility
             derived from options prices. Often called the "fear gauge."
-            <strong style={{ color:C.yellow }}> Current VIX: {cur.vix.toFixed(2)}</strong> — pre-market reading at about 7:41 AM ET Thursday, Dec 31. The last official close was 16.82 on Wednesday, Dec 30. Normal zone.
+            <strong style={{ color:C.yellow }}> Current VIX: {cur.vix.toFixed(2)}</strong> — official close on Thursday, Dec 31. Markets are closed today. Normal zone.
           </div>
           {VIX_ZONES.map((z,i) => (
             <div key={i} style={{ display:"flex", gap:14, alignItems:"flex-start", marginBottom:14,
@@ -819,13 +831,13 @@ export default function App() {
             </div>
           ))}
           <div style={{ background:C.bg, borderRadius:8, padding:14, marginTop:10 }}>
-            <div style={{ color:C.orange, fontWeight:700, fontSize:13, marginBottom:6 }}>📌 VIX Playbook — Week of Dec 28, 2026</div>
+            <div style={{ color:C.orange, fontWeight:700, fontSize:13, marginBottom:6 }}>📌 VIX Playbook — New Year's Day 2027</div>
             <div style={{ color:C.text, fontSize:12, lineHeight:1.8 }}>
               <strong style={{ color:C.red }}>Nov 20 peak:</strong> 35.89 close, 40.03 intraday.<br/>
-              <strong style={{ color:C.cyan }}>Recent official closes:</strong> 25.40 Tue Dec 15; 20.38 Thu Dec 17; 17.39 Fri Dec 18; 17.00 Mon Dec 21; 17.35 Tue Dec 22; 15.68 Wed Dec 23; 14.82 Thu Dec 24; 15.43 Mon Dec 28; 15.55 Tue Dec 29; 16.82 Wed Dec 30 (some earlier HISTORY rows are pre-market snapshots and can differ).<br/>
-              <strong style={{ color:C.green }}>Now:</strong> 17.97 pre-market, up 6.84%.<br/>
-              <strong style={{ color:C.yellow }}>Ahead:</strong> the last session of 2026, then a three-day weekend with a possible decision on Iran.<br/>
-              <strong style={{ color:C.panic }}>Risk:</strong> new US strikes on Iran, more attacks on Saudi oil sites, or a Chinese response to the chip law → back toward 20.
+              <strong style={{ color:C.cyan }}>Recent official closes:</strong> 25.40 Tue Dec 15; 20.38 Thu Dec 17; 17.39 Fri Dec 18; 17.00 Mon Dec 21; 17.35 Tue Dec 22; 15.68 Wed Dec 23; 14.82 Thu Dec 24; 15.43 Mon Dec 28; 15.55 Tue Dec 29; 16.82 Wed Dec 30; 17.69 Thu Dec 31 (some earlier HISTORY rows are pre-market snapshots and can differ).<br/>
+              <strong style={{ color:C.green }}>Now:</strong> 17.69, up 5.17% on Thursday and up from 14.82 a week earlier.<br/>
+              <strong style={{ color:C.yellow }}>Ahead:</strong> a three-day weekend with Iran risk, then ISM and JOLTS on Tuesday and the jobs report on Friday, Jan 8.<br/>
+              <strong style={{ color:C.panic }}>Risk:</strong> new US strikes on Iran, more attacks on Gulf shipping, or Chinese retaliation over chips and cars → back toward 20.
             </div>
           </div>
         </div>
@@ -859,13 +871,13 @@ export default function App() {
           </div>
           <div style={{ textAlign:"right" }}>
             <div style={{ color:C.yellow, fontWeight:700, fontSize:13 }}>
-              ⚖️ Futures: S&P -0.5% · Nasdaq-100 -0.6% · Dow -0.5% · VIX 17.97 · 10Y ~5.15% · WTI $80.95 · Gold $3,549.95
+              ⚖️ 2026 results: S&P +6.1% · Nasdaq +5.4% · Dow +3.0% · VIX 17.69 · 10Y 5.21% · WTI $80.87 · Gold $3,578.62
             </div>
             <div style={{ color:C.cyan, fontSize:12, marginTop:2 }}>
-              Jobless claims 8:30 AM ET · Open 9:30 AM · Mortgage rates 12 PM · Bonds close 2 PM · Stocks close 4 PM
+              US markets closed today (New Year's Day) · Futures reopen Sunday evening · Stocks reopen Mon Jan 4, 9:30 AM ET
             </div>
             <div style={{ color:C.yellow, fontSize:13, fontWeight:700, marginTop:4 }}>
-              🕐 Thu Dec 31, 2026 · Pre-market — as of about 7:41 AM ET (last close Wed Dec 30)
+              🕐 Fri Jan 1, 2027 · Holiday review — data as of Thu Dec 31 close
             </div>
           </div>
         </div>
@@ -873,28 +885,28 @@ export default function App() {
         {/* Ticker strip */}
         <div style={{ display:"flex", gap:10, overflowX:"auto", marginBottom:20, paddingBottom:4 }}>
           {[
-            { l:"S&P 500 fut", v:"-0.5%", c:"pre-market", neg:true },
-            { l:"Nasdaq-100 fut", v:"-0.6%",c:"pre-market", neg:true },
-            { l:"Dow fut",     v:"-0.5%",c:"pre-market", neg:true },
-            { l:"S&P 500 (Wed)", v:"7,331.44", c:"-0.84%", neg:true },
-            { l:"Nasdaq (Wed)", v:"24,729.82", c:"-0.83%", neg:true },
-            { l:"Dow (Wed)", v:"49,962.51", c:"-0.98%", neg:true },
-            { l:"Russell 2000 (Wed)", v:"2,645.17", c:"-1.5%", neg:true },
-            { l:"VIX (pre-mkt)",  v:"17.97",    c:"+6.84%",      neg:true },
-            { l:"Fed Funds",  v:"4.00-4.25%", c:"Jan hike ~85%",  neg:true  },
-            { l:"2Y",         v:"~4.91%",   c:"~+7 bp",           neg:true },
-            { l:"10Y",        v:"~5.15%",   c:"~+9 bp",           neg:true  },
-            { l:"30Y mortgage", v:"7.21%",  c:"new reading 12 PM ET", neg:null },
+            { l:"S&P 500 (Thu)", v:"7,265.61", c:"-0.90%", neg:true },
+            { l:"Nasdaq (Thu)", v:"24,493.17", c:"-0.96%", neg:true },
+            { l:"Dow (Thu)", v:"49,520.78", c:"-0.88%", neg:true },
+            { l:"Russell 2000 (Thu)", v:"2,621.44", c:"-0.9%", neg:true },
+            { l:"VIX (Thu)",  v:"17.69",    c:"+5.17%",      neg:true },
+            { l:"S&P 500 in 2026", v:"+6.1%", c:"fourth annual gain in a row", neg:false },
+            { l:"Nasdaq in 2026", v:"+5.4%", c:"full year", neg:false },
+            { l:"Dow in 2026", v:"+3.0%", c:"full year", neg:false },
+            { l:"Fed Funds",  v:"4.00-4.25%", c:"Jan hike ~87%",  neg:true  },
+            { l:"2Y",         v:"4.98%",   c:"+15 bp",           neg:true },
+            { l:"10Y",        v:"5.21%",   c:"+15 bp",           neg:true  },
+            { l:"30Y mortgage", v:"7.25%",  c:"prior 7.21%", neg:true },
             { l:"Core PCE (Nov)", v:"3.4%",  c:"3-year high",     neg:true },
             { l:"CPI (Nov)",  v:"3.7%",     c:"core 2.9% · in line", neg:null },
-            { l:"DXY",        v:"~107.0",   c:"22-month high 107.32", neg:true },
-            { l:"Gold (spot)", v:"$3,549.95", c:"+0.81%",         neg:null },
-            { l:"WTI Oil", v:"$80.95", c:"+6.0%",           neg:true },
-            { l:"Brent (Mar)", v:"$89.42",  c:"+6.05%",            neg:true },
-            { l:"Bitcoin",    v:"$50,935",  c:"+4.74%",           neg:null  },
-            { l:"NVDA (Wed)", v:"-2.5%",  c:"chip law starts Friday",            neg:true },
-            { l:"FCX (pre-mkt)",  v:"~+13%",   c:"copper tariff",           neg:false },
-            { l:"RBRK (pre-mkt)", v:"+5.6%",   c:"security stocks up", neg:false },
+            { l:"DXY",        v:"~107.5",   c:"+0.5%", neg:true },
+            { l:"Gold (spot)", v:"$3,578.62", c:"~+1.6%",         neg:null },
+            { l:"WTI Oil", v:"$80.87", c:"+5.9%",           neg:true },
+            { l:"Brent (Mar)", v:"$90.33",  c:"+7.1%",            neg:true },
+            { l:"Bitcoin",    v:"~$49,105",  c:"-4.2% in 24h",           neg:null  },
+            { l:"NVDA (Thu)", v:"-1.3%",  c:"chip law takes effect",            neg:true },
+            { l:"FCX (Thu)",  v:"+12.5%",   c:"copper tariff",           neg:false },
+            { l:"JBLU (Thu)", v:"-13.1%",   c:"higher oil", neg:true },
           ].map((s,i) => (
             <div key={i} style={{ background:C.card, border:`1px solid ${C.border}`, borderRadius:8,
               padding:"8px 14px", whiteSpace:"nowrap", flexShrink:0 }}>
@@ -920,11 +932,11 @@ export default function App() {
         {tabContent()}
 
         <div style={{ marginTop:24, color:C.muted, fontSize:10, borderTop:`1px solid ${C.border}`, paddingTop:12 }}>
-          Sources (Dec 30-31, 2026): Yahoo Finance (futures, VIX and Bitcoin at about 7:41 AM ET; gold at 6:00 AM ET; copper), Investing.com via Yahoo Finance (premarket movers), AP (Wednesday closes and movers), Reuters via Business Recorder (oil, gold) · StockAnalysis (yields, China PMI, chip bill) · Benzinga (Fed odds, year-end record, dollar) · Stock Titan (sectors, minutes, inventories) · Quartz (Fed minutes) · ad-hoc-news (VIX close) · FXStreet (dollar, gold, China PMI) · White House (copper tariff) · Gulf News, Euronews, Oilprice.com, Al-Monitor, citing NYT and Axios (Iran, Saudi Arabia) · House of Saud (Brent contracts) · Gulf News, Times of Israel, CNN (Cuba) · Seoul Economic Daily (China) · Finviz, Federal Reserve Board, Richmond Fed, Admiral Markets, HeyGoTrade (calendar, Fed speakers, earnings) · centralbank.watch (yield curve) · Freddie Mac PMMS (mortgages) · BEA, BLS, Census, Conference Board, Labor Department (earlier releases, dates on cards).
-          Wednesday Dec 30 close: S&P 7,331.44 / Nasdaq 24,729.82 / Dow 49,962.51 / Russell 2000 2,645.17 / VIX 16.82 / WTI $76.36 / Brent February $87.03, March $84.32.
+          Sources (Dec 31, 2026 - Jan 1, 2027): AP (closes, weekly and annual changes) · Stock Titan (December changes, sectors, movers, copper, claims) · TheStreet Pro (breadth, dollar, yields, claims) · Kiplinger (movers) · ad-hoc-news (VIX close) · US Treasury par yields via Rate Workbench and CEO.com.pl · Reuters via Business Recorder (oil, rate bets) · The Wall Street Republic and FXStreet (Fed odds) · Longbridge and The Rio Times (gold) · CoinGecko via Crypto Times (Bitcoin) · Freddie Mac (mortgages) · ABC News, Reuters via The Korea Times, Euronews, The National, Gulf News (Iran, Gulf shipping, Saudi Arabia) · Al Jazeera (copper) · Fox Business, Irish Times (Canada) · Seoul Economic Daily (China) · Chip Dispatch, Storm Media (chip law) · Not a Tesla App, Tesla Newswire (Tesla) · Admiral Markets, FX Leaders, Investrade, Economy Facts, BLS, LiteFinance, StockNow, Finance Calendar (calendar) · Federal Reserve Board calendar via Waypoint Quant and Economy Facts, Richmond Fed, San Francisco Fed, American Economic Association program (Fed speakers) · Quartz (Fed minutes) · BEA, BLS, Census, Conference Board, Finviz (earlier releases, dates on cards).
+          Thursday Dec 31 close: S&P 7,265.61 / Nasdaq 24,493.17 / Dow 49,520.78 / Russell 2000 2,621.44 / VIX 17.69 / WTI $80.87 / Brent $90.33.
           2026 starting levels (Dec 31, 2025 closes): S&P 500 6,845.50 · Dow 48,063.29 · Nasdaq Composite 23,241.99.
-          "Thu Dec 31 ◀" HISTORY row is a pre-market snapshot: sp, nq (Nasdaq Composite) and dj are Wednesday's closes moved by the futures change at about 7:41 AM ET [est]; VIX is from the same time, yields are 5:37-5:41 AM ET readings, WTI is 5:15 AM ET and gold is 6:00 AM ET spot. Earlier weekday "◀" rows were also pre-market snapshots and may differ from official closes; "Sat"/"Sun" rows hold the last trading day's closes. No rows were added for Dec 25-26. fedF in 2026 rows records the top of the target range: 3.75 until the Sep 16 hike, 4.00 after it, and 4.25 from the Dec 9 hike (earlier years use range midpoints). On cards, 1M compares with the "Sat Nov 28" row (Fri Nov 27 closes). YTD figures for the S&P, Dow and Nasdaq compare with the Dec 31, 2025 close.
-          Colors show market impact for equities: green = supportive, red = headwind, yellow = neutral or mixed. Index cards are colored by the futures direction for today's open.
+          "Fri Jan 1 ◀" HISTORY row holds the official closes of Thursday, Dec 31: nq is the Nasdaq Composite, yields are Treasury par yields, WTI is the settlement and gold is spot at 4:57 PM ET. Earlier weekday "◀" rows were pre-market snapshots and may differ from official closes; "Sat"/"Sun" rows hold the last trading day's closes. No rows were added for Dec 25-26. fedF in 2026 rows records the top of the target range: 3.75 until the Sep 16 hike, 4.00 after it, and 4.25 from the Dec 9 hike (earlier years use range midpoints). "2026" figures for the S&P, Dow and Nasdaq compare with the Dec 31, 2025 close.
+          Colors show market impact for equities: green = supportive, red = headwind, yellow = neutral or mixed. Index cards are colored by Thursday's move.
           [est] = estimated. Not investment advice.
         </div>
       </div>
